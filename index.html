@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VICE GRID — Neon Crime Run &amp; Gun</title>
+<meta name="description" content="Vice Grid — a neon-soaked run &amp; gun through a city the Syndicate owns. Three sectors. One operative. Bring the grid down.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07040e;
+    --bg2:#0d0a1c;
+    --panel:#120b24;
+    --panel-light:#1b1433;
+    --rule:#241d3d;
+    --cyan:#19d3e0;
+    --magenta:#d926c9;
+    --pink:#ff2d55;
+    --yellow:#ffd166;
+    --orange:#ff9f1c;
+    --text:#e8e4ff;
+    --muted:#8a86a8;
+    --dim:#5a5678;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Mono',monospace;
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  .pixel{font-family:'Press Start 2P',monospace;}
+
+  /* ---- CRT overlay signature: lifted straight from the game's own
+     drawScanlines() — horizontal scanlines + radial vignette, fixed
+     across the whole page so every section reads through the same glass. ---- */
+  .crt{
+    position:fixed; inset:0; pointer-events:none; z-index:50;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.09) 0px, rgba(0,0,0,0.09) 1px, transparent 1px, transparent 3px),
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+    mix-blend-mode:multiply;
+  }
+
+  a{color:var(--cyan); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+
+  /* ---- nav ---- */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 24px;position:relative;z-index:2;
+  }
+  .brand{font-size:13px;letter-spacing:0.06em;color:var(--text);}
+  .brand b{color:var(--cyan);}
+  nav a.cta{
+    font-size:11px;letter-spacing:0.05em;color:var(--bg);
+    background:var(--cyan); padding:10px 16px;border-radius:3px;
+    text-decoration:none; white-space:nowrap;
+  }
+  nav a.cta:hover{background:var(--text);}
+
+  /* ---- hero ---- */
+  .hero{
+    position:relative; padding:36px 24px 64px; text-align:center; overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(217,38,201,0.16), transparent 70%),
+      radial-gradient(ellipse 50% 30% at 50% 10%, rgba(25,211,224,0.10), transparent 70%);
+    z-index:-1;
+  }
+  .eyebrow{
+    font-size:10px;letter-spacing:0.16em;color:var(--orange);
+    margin-bottom:22px;display:block;
+  }
+  .glitch-wrap{position:relative;display:inline-block;margin-bottom:6px;}
+  .glitch{
+    font-size:clamp(34px,7vw,72px);
+    letter-spacing:0.02em;
+    position:relative;
+    color:var(--text);
+  }
+  .glitch span{position:absolute;left:0;top:0;width:100%;}
+  .glitch .g-magenta{color:var(--magenta); transform:translate(3px,3px); opacity:0.85; z-index:-1;}
+  .glitch .g-cyan{color:var(--cyan); transform:translate(-3px,-2px); opacity:0.85; z-index:-1;}
+  @keyframes glitchshift{
+    0%,88%,100%{ clip-path: inset(0 0 0 0); }
+    89%{ clip-path: inset(10% 0 60% 0); transform:translate(-4px,1px);}
+    91%{ clip-path: inset(60% 0 5% 0); transform:translate(4px,-1px);}
+    93%{ clip-path: inset(30% 0 40% 0); transform:translate(-2px,2px);}
+    95%{ clip-path: inset(0 0 0 0); transform:translate(0,0);}
+  }
+  .glitch .g-magenta{animation:glitchshift 5.5s infinite;}
+  .glitch .g-cyan{animation:glitchshift 5.5s infinite reverse;}
+
+  .tagline{
+    font-size:13px; letter-spacing:0.14em; color:var(--yellow);
+    margin:18px 0 34px;
+  }
+  .hero-actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:46px;}
+  .btn{
+    font-size:12px; letter-spacing:0.04em; padding:14px 22px; border-radius:3px;
+    border:2px solid var(--cyan); color:var(--cyan); background:transparent;
+  }
+  .btn.solid{background:var(--cyan); color:var(--bg); border-color:var(--cyan);}
+  .btn.solid:hover{background:var(--text); border-color:var(--text);}
+  .btn:not(.solid):hover{background:rgba(25,211,224,0.1);}
+
+  .frame{
+    position:relative; max-width:760px; margin:0 auto; border-radius:6px; overflow:hidden;
+    border:1px solid var(--rule);
+    box-shadow:0 0 0 1px rgba(25,211,224,0.15), 0 30px 80px -20px rgba(217,38,201,0.35);
+  }
+  .frame img{display:block; width:100%; height:auto;}
+  .frame .bezel-label{
+    position:absolute; top:10px; left:10px; font-size:9px; letter-spacing:0.08em;
+    color:var(--cyan); background:rgba(7,4,14,0.7); padding:4px 8px; border-radius:2px;
+  }
+
+  /* ---- transmission intro ---- */
+  .transmission{
+    max-width:640px; margin:88px auto; padding:0 24px; text-align:left;
+  }
+  .transmission .tlabel{font-size:10px; letter-spacing:0.1em; color:var(--magenta); margin-bottom:14px;}
+  .transmission p{font-size:15px; color:#c8c4e8; margin:0 0 14px;}
+  .transmission p:last-child{margin-bottom:0;}
+  .rule{height:1px; background:var(--rule); border:0; margin:0;}
+
+  /* ---- sectors ---- */
+  .section-head{text-align:center; margin:0 0 40px;}
+  .section-head .h2{font-size:20px; color:var(--text); margin:0 0 10px;}
+  .section-head .sub{font-size:12px; color:var(--muted); letter-spacing:0.04em;}
+
+  .sectors{padding:100px 24px 20px;}
+  .sector-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:760px){ .sector-grid{grid-template-columns:1fr;} }
+  .sector-card{
+    background:var(--panel); border:1px solid var(--rule); border-radius:6px;
+    padding:22px 20px; position:relative;
+  }
+  .sector-card .num{font-size:10px; color:var(--dim); letter-spacing:0.08em; margin-bottom:10px;}
+  .sector-card h3{font-size:15px; margin:0 0 4px; color:var(--text);}
+  .sector-card .sub{font-size:10px; color:var(--cyan); letter-spacing:0.06em; margin-bottom:14px;}
+  .sector-card .obj{
+    font-size:10px; letter-spacing:0.03em; color:var(--yellow); margin-bottom:14px;
+    border-left:2px solid var(--yellow); padding-left:10px;
+  }
+  .sector-card p{font-size:13px; color:var(--muted); margin:0;}
+
+  /* ---- screenshots ---- */
+  .screens{padding:100px 24px;}
+  .screen-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media (max-width:700px){ .screen-grid{grid-template-columns:1fr;} }
+  .screen-grid .frame{max-width:none; margin:0;}
+
+  /* ---- controls ---- */
+  .controls{padding:20px 24px 100px;}
+  .manual{
+    max-width:640px; margin:0 auto; background:var(--bg2); border:1px solid var(--rule);
+    border-radius:6px; padding:30px 28px;
+  }
+  .manual .mhead{font-size:10px; letter-spacing:0.1em; color:var(--magenta); margin-bottom:22px;}
+  .krow{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--rule); font-size:13px;}
+  .krow:last-child{border-bottom:none;}
+  .krow .keys{color:var(--cyan); letter-spacing:0.03em; font-weight:600;}
+  .krow .desc{color:var(--muted); text-align:right;}
+
+  /* ---- achievements ---- */
+  .achievements{padding:20px 24px 110px;}
+  .ach-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-width:800px; margin:0 auto;}
+  @media (max-width:640px){ .ach-grid{grid-template-columns:repeat(2,1fr);} }
+  .ach{
+    background:var(--panel); border:1px solid var(--rule); border-radius:5px;
+    padding:16px 10px; text-align:center;
+  }
+  .ach .trophy{color:var(--yellow); font-size:18px; margin-bottom:8px;}
+  .ach .name{font-size:9.5px; letter-spacing:0.03em; color:var(--text);}
+  .ach-count{text-align:center; font-size:11px; color:var(--dim); letter-spacing:0.08em; margin-top:20px;}
+
+  /* ---- footer ---- */
+  footer{
+    border-top:1px solid var(--rule); padding:36px 24px 48px; text-align:center;
+  }
+  footer .fbrand{font-size:11px; color:var(--muted); margin-bottom:10px;}
+  footer .flinks{font-size:12px; color:var(--dim);}
+  footer .flinks a{color:var(--muted);}
+  footer .flinks span{margin:0 8px; color:var(--rule);}
+</style>
+</head>
+<body>
+<div class="crt"></div>
+
+<nav>
+  <div class="brand pixel" style="font-size:11px;">VICE<b>GRID</b></div>
+  <a class="cta" href="#screens">SCREENSHOTS</a>
+</nav>
+
+<header class="hero">
+  <span class="eyebrow pixel">SECTOR 01 // NEON DOCKS — TRANSMISSION LIVE</span>
+  <div class="glitch-wrap">
+    <h1 class="glitch pixel">
+      <span class="g-magenta">VICE GRID</span>
+      <span class="g-cyan">VICE GRID</span>
+      VICE GRID
+    </h1>
+  </div>
+  <div class="tagline pixel" style="font-size:10px;">NEON CRIME RUN &amp; GUN</div>
+
+  <div class="hero-actions">
+    <a class="btn solid" href="#screens">WATCH THE CITY BURN</a>
+    <a class="btn" href="#controls">HOW TO PLAY</a>
+  </div>
+
+  <div class="frame">
+    <span class="bezel-label pixel">TITLE // SECTOR SELECT</span>
+    <img src="screens/shot_title.png" alt="Vice Grid title screen, neon synthwave skyline with the VICE GRID logo">
+  </div>
+</header>
+
+<section class="transmission">
+  <div class="tlabel pixel">// INCOMING TRANSMISSION</div>
+  <p>THE SYNDICATE MOVES CONTRABAND THROUGH THE NEON DOCKS, RUNS MUSCLE AND HUNTER DRONES DOWN THE GRID HIGHWAY, AND HOLDS THE WHOLE CITY FROM A TOWER NO ONE ELSE HAS REACHED THE ROOF OF.</p>
+  <p>YOU'VE GOT A RIFLE, A SPREAD GUN IF YOU CAN FIND ONE, AND THREE SECTORS BETWEEN YOU AND THE KINGPIN. FIGHT THROUGH GRUNTS AND TURRETS, DODGE HUNTER DRONES, AND GET TO EXTRACTION ALIVE.</p>
+  <p style="color:var(--cyan);">BRING THE GRID DOWN.</p>
+</section>
+
+<hr class="rule">
+
+<section class="sectors">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="h2 pixel" style="font-size:16px;">THREE SECTORS</div>
+      <div class="sub">EACH ONE A DIFFERENT KIND OF TROUBLE</div>
+    </div>
+    <div class="sector-grid">
+      <div class="sector-card">
+        <div class="num pixel">SECTOR 01</div>
+        <h3 class="pixel" style="font-size:13px;">NEON DOCKS</h3>
+        <div class="sub">CONTRABAND ROUTE</div>
+        <div class="obj">DESTROY 4 GRID TURRETS</div>
+        <p>Palm-lined piers under a bleeding-pink skyline. Patrol grunts walk the crates — take out the turrets guarding the route, then reach extraction.</p>
+      </div>
+      <div class="sector-card">
+        <div class="num pixel">SECTOR 02</div>
+        <h3 class="pixel" style="font-size:13px;">GRID HIGHWAY</h3>
+        <div class="sub">SYNDICATE MUSCLE</div>
+        <div class="obj">ELIMINATE 15 HOSTILES</div>
+        <p>A starlit overpass crawling with hostiles and hunter drones that hound you from above. Clear a path — there's no walking around this one.</p>
+      </div>
+      <div class="sector-card">
+        <div class="num pixel">SECTOR 03</div>
+        <h3 class="pixel" style="font-size:13px;">KINGPIN TOWER</h3>
+        <div class="sub">FINAL ASCENT</div>
+        <div class="obj">DESTROY THE KINGPIN MECH</div>
+        <p>He's holed up at the top in a custom hover-mech. Fight floor by floor to the roof. This is the one that ends it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screens" id="screens">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="h2 pixel" style="font-size:16px;">FROM THE GRID</div>
+      <div class="sub">LIVE CAPTURES, NOT MOCKUPS</div>
+    </div>
+    <div class="screen-grid">
+      <div class="frame"><span class="bezel-label pixel">SECTOR SELECT</span><img src="screens/shot_select.png" alt="Vice Grid sector select screen showing three mission cards"></div>
+      <div class="frame"><span class="bezel-label pixel">MISSION BRIEF</span><img src="screens/shot_brief.png" alt="Vice Grid incoming transmission mission briefing screen"></div>
+      <div class="frame"><span class="bezel-label pixel">NEON DOCKS</span><img src="screens/shot_gameplay1.png" alt="Vice Grid gameplay screenshot, run and gun combat in Neon Docks"></div>
+      <div class="frame"><span class="bezel-label pixel">RUN &amp; GUN</span><img src="screens/shot_gameplay2.png" alt="Vice Grid gameplay screenshot, player fighting through enemies"></div>
+    </div>
+  </div>
+</section>
+
+<section class="controls" id="controls">
+  <div class="manual">
+    <div class="mhead pixel">// OPERATIVE MANUAL</div>
+    <div class="krow"><span class="keys">ARROWS / WASD</span><span class="desc">Move</span></div>
+    <div class="krow"><span class="keys">Z / SPACE</span><span class="desc">Jump</span></div>
+    <div class="krow"><span class="keys">X / J</span><span class="desc">Fire</span></div>
+    <div class="krow"><span class="keys">UP</span><span class="desc">Aim skyward</span></div>
+    <div class="krow"><span class="keys">DOWN + JUMP</span><span class="desc">Drop through platform</span></div>
+  </div>
+</section>
+
+<section class="achievements">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="h2 pixel" style="font-size:16px;">AWARDS BOARD</div>
+      <div class="sub">12 TO UNLOCK</div>
+    </div>
+    <div class="ach-grid">
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">FIRST BLOOD</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">SPRAY N PRAY</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">KINGPIN DOWN</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">LIBERATOR</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">UNTOUCHABLE</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">SPEEDRUNNER</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">RAMPAGE</div></div>
+      <div class="ach"><div class="trophy">▲</div><div class="name pixel">ONE MAN ARMY</div></div>
+    </div>
+    <div class="ach-count pixel">0 / 12 UNLOCKED — FOR NOW</div>
+  </div>
+</section>
+
+<footer>
+  <div class="fbrand pixel">VICE GRID</div>
+  <div class="flinks">
+    <a href="mailto:xdevx332appl@gmail.com">xdevx332appl@gmail.com</a>
+    <span>·</span>
+    <a href="https://xdevx32.github.io/vice-grid-privacy/">Privacy Policy</a>
+  </div>
+</footer>
+
+</body>
+</html>
